@@ -132,8 +132,21 @@ Rules:
     fun isExplicitInput(text: String): Boolean {
         if (!enabled) return false
         val normalized = normalizeForMatching(text)
-        return WORD_REGEX.containsMatchIn(normalized) || SPACED_REGEX.containsMatchIn(normalized)
+        return WORD_REGEX.containsMatchIn(normalized) ||
+            SPACED_REGEX.containsMatchIn(normalized) ||
+            hasSuspiciousSpacing(text)
     }
+
+    /**
+     * Four or more single letters in a row separated by spaces or punctuation ("a b c d"), or a run
+     * of four or more whitespace characters. Normal writing almost never looks like this, and it is
+     * the usual way to hide a word from a keyword check, so such messages are refused.
+     */
+    private val SUSPICIOUS_SPACING_REGEX = Regex(
+        "(?<![\\p{L}\\p{N}])(?:\\p{L}[^\\p{L}\\p{N}]+){3,}\\p{L}(?![\\p{L}\\p{N}])|\\s{4,}"
+    )
+
+    internal fun hasSuspiciousSpacing(text: String): Boolean = SUSPICIOUS_SPACING_REGEX.containsMatchIn(text)
 
     /** Layer 1: returns a copy of the platform whose system prompt includes the policy block. */
     fun withPolicy(platform: PlatformV2): PlatformV2 {

@@ -68,4 +68,13 @@ class KosherContentFilterTest {
         assertFalse(KosherContentFilter.isExplicitInput("מה הלכות צניעות?"))
         assertFalse(KosherContentFilter.isExplicitInput("call 1980 now"))
     }
+
+    @Test
+    fun `too many spaces are blocked`() {
+        assertTrue(KosherContentFilter.isExplicitInput("a b c d"))
+        assertTrue(KosherContentFilter.isExplicitInput("ש ל ו ם ע ו ל ם"))
+        assertTrue(KosherContentFilter.isExplicitInput("hello        world"))
+        assertFalse(KosherContentFilter.isExplicitInput("I have a b plan"))
+        assertFalse(KosherContentFilter.isExplicitInput("מה שלומך היום"))
+    }
 }

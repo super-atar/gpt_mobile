@@ -118,3 +118,4 @@ This fork (super-atar/gpt_mobile) blocks topics forbidden by Jewish law (e.g. se
 - Two regexes on the normalized text: whole-word (`WORD_REGEX`, Hebrew prefix letters allowed) and spaced-out (`SPACED_REGEX`, a separator between EVERY letter, terms of 4+ letters, so "top or not" is not blocked).
 - Term list = English + Hebrew + Hebrew written in Latin letters (e.g. pornografia, seks, seksi). Ambiguous words stay with the local classifier.
 - Tests in `KosherContentFilterTest` (disguised, transliterated, and false-positive cases).
+- Suspicious spacing (`hasSuspiciousSpacing`): 4+ single letters in a row separated by spaces/punctuation, or 4+ whitespace chars, is refused like an explicit term (users hide words that way).
