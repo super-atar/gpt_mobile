@@ -98,3 +98,9 @@ This fork (super-atar/gpt_mobile) blocks topics forbidden by Jewish law (e.g. se
 - Input (`ChatInputBox` in `ChatScreen.kt`): pill-shaped (28dp), no shadow, with a round filled send button (`FilledIconButton`, `onSurface` container) like ChatGPT.
 - Only colors, shapes and padding were changed; logic is untouched.
 
+## Builds (fork-specific)
+
+- The owner does not want pull requests: changes are merged straight into `main`.
+- `.github/workflows/debug-build.yml` also runs on every push to `main` and manually (`workflow_dispatch`); the APK is the `debug-apk` artifact of the run.
+- Check results with the REST API only (`gh api repos/super-atar/gpt_mobile/actions/runs`); `gh run list` and GraphQL do not work in cloud sessions.
+

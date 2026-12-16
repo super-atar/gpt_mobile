@@ -1,6 +1,11 @@
 name: Debug build APK
 
 on:
+  # Build the debug APK on every push to main and on demand (no pull request needed).
+  push:
+    branches:
+      - "main"
+  workflow_dispatch:
   pull_request:
     branches:
       - "main"
