@@ -47,8 +47,10 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -864,9 +866,10 @@ fun ChatInputBox(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp),
-        shape = MaterialTheme.shapes.large,
+        // ChatGPT style: a fully rounded pill without a drop shadow.
+        shape = RoundedCornerShape(28.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        shadowElevation = 2.dp
+        shadowElevation = 0.dp
     ) {
         Column {
             thinkingEffortState?.let { state ->
@@ -916,7 +919,14 @@ fun ChatInputBox(
                         )
                     }
                 )
-                IconButton(
+                // Round filled send button (dark in light theme, light in dark theme), like ChatGPT.
+                FilledIconButton(
+                    colors = IconButtonDefaults.filledIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.onSurface,
+                        contentColor = MaterialTheme.colorScheme.surface,
+                        disabledContainerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
+                        disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                    ),
                     enabled = isRunning || (chatEnabled && sendButtonEnabled && hasQuestionText),
                     onClick = if (isRunning) {
                         onCancelButtonClick

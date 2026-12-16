@@ -85,11 +85,12 @@ fun UserChatBubble(
     onCopyClick: () -> Unit = {},
     onEditClick: () -> Unit = {}
 ) {
+    // ChatGPT style: the user message is a neutral light-grey bubble instead of an accent-colored one.
     val cardColor = CardColors(
-        containerColor = MaterialTheme.colorScheme.primaryContainer,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        disabledContentColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.38f),
-        disabledContainerColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.38f)
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+        disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.38f)
     )
 
     var isActionsSheetOpen by rememberSaveable(contentIdentity) { mutableStateOf(false) }
@@ -107,12 +108,13 @@ fun UserChatBubble(
                 .pointerInput(contentIdentity) {
                     detectTapGestures(onLongPress = { isActionsSheetOpen = true })
                 },
-            shape = RoundedCornerShape(32.dp),
+            // 24dp corners and tighter vertical padding match the ChatGPT message bubble.
+            shape = RoundedCornerShape(24.dp),
             colors = cardColor
         ) {
             ChatMarkdown(
                 content = text,
-                modifier = Modifier.padding(16.dp)
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
             )
         }
         MessageFileThumbnailRow(

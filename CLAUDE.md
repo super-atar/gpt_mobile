@@ -90,3 +90,11 @@ This fork (super-atar/gpt_mobile) blocks topics forbidden by Jewish law (e.g. se
 - Anthropic requests never send `top_p` (newer Claude models reject it): see `AnthropicMessagesAdapter` in `ProviderAdapters.kt`.
 - Tests: `KosherContentFilterTest`. No Android SDK in the cloud workspace, so builds and tests run only on GitHub Actions.
 - Branch `kosher-content-filter` holds the work; merge to `main` after a green build.
+
+## ChatGPT-style chat UI (fork-specific)
+
+- User message (`UserChatBubble` in `presentation/ui/chat/ChatBubble.kt`): neutral `surfaceContainerHigh` bubble, 24dp corners, instead of the accent `primaryContainer`.
+- Assistant message: plain text without a visible card (`QuietAssistantContent`, background color), unchanged.
+- Input (`ChatInputBox` in `ChatScreen.kt`): pill-shaped (28dp), no shadow, with a round filled send button (`FilledIconButton`, `onSurface` container) like ChatGPT.
+- Only colors, shapes and padding were changed; logic is untouched.
+
