@@ -100,4 +100,14 @@ class KosherContentFilterTest {
         // "פינה" (corner) must not be treated as the 3-letter blocked word plus an ending.
         assertFalse(KosherContentFilter.isExplicitInput("תשב בפינה"))
     }
+
+    @Test
+    fun `hebrew final letters are respected when endings are added`() {
+        // "חתן" + plural: the final ן becomes a regular נ.
+        assertTrue(KosherContentFilter.isExplicitInput("חתנים"))
+        assertTrue(KosherContentFilter.isExplicitInput("חתן"))
+        assertTrue(KosherContentFilter.isExplicitInput("פינים"))
+        // A final letter in the middle of a word is not the blocked word.
+        assertFalse(KosherContentFilter.isExplicitInput("פינה"))
+    }
 }

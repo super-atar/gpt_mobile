@@ -86,14 +86,35 @@ Rules:
         '0' to 'o', '1' to 'i', '3' to 'e', '4' to 'a', '5' to 's', '7' to 't', '@' to 'a', '$' to 's'
     )
 
+    /** Hebrew final letters (sofiyot) and the regular letter each one turns into inside a word. */
+    private val FINAL_TO_REGULAR: Map<Char, Char> = mapOf('ם' to 'מ', 'ן' to 'נ', 'ך' to 'כ', 'ף' to 'פ', 'ץ' to 'צ')
+
+    /**
+     * Builds the regex part for one term, aware of Hebrew final letters.
+     *  - A final letter can only stand at the END of a word. When an ending is added, the final letter
+     *    becomes the regular letter: "חתן" + "ים" is "חתנים", not "חתןים".
+     *  - Because of that, "פין" (final ן) does not match "פינה" (regular נ), but it does match the plural "פינים".
+     *  - Short terms (3 letters or less) only get the plural endings ים/ות. Longer terms may also carry
+     *    the endings ית/י/ה.
+     */
+    private fun termPattern(term: String): String {
+        val escaped = Regex.escape(term)
+        if (term.none { it in 'א'..'ת' }) return escaped
+        val last = term.last()
+        val stem = Regex.escape(term.dropLast(1) + (FINAL_TO_REGULAR[last] ?: last))
+        val plural = "(?:ים|ות)"
+        val all = "(?:ים|ות|ית|י|ה)"
+        return when {
+            last in FINAL_TO_REGULAR && term.length >= 4 -> "(?:$escaped|$stem$all)"
+            last in FINAL_TO_REGULAR -> "(?:$escaped|$stem$plural)"
+            term.length >= 4 -> "$escaped$all?"
+            else -> "$escaped$plural?"
+        }
+    }
+
     /** Whole word match (with optional Hebrew prefix letters such as "בפורנו"). */
     private val WORD_REGEX = Regex(
-        pattern = EXPLICIT_TERMS.joinToString("|") { term ->
-            // Hebrew words of 4+ letters may also carry a common ending (plural, feminine). Short words may not,
-            // otherwise a 3-letter word plus "ה" would hit unrelated words.
-            val ending = if (term.length >= 4 && term.any { it in 'א'..'ת' }) "(?:ים|ות|ית|י|ה)?" else ""
-            "(?<![\\p{L}])[והבלמכש]{0,2}${Regex.escape(term)}$ending(?![\\p{L}])"
-        },
+        pattern = EXPLICIT_TERMS.joinToString("|") { term -> "(?<![\\p{L}])[והבלמכש]{0,2}${termPattern(term)}(?![\\p{L}])" },
         options = setOf(RegexOption.IGNORE_CASE)
     )
 

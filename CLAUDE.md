@@ -124,4 +124,4 @@ This fork (super-atar/gpt_mobile) blocks topics forbidden by Jewish law (e.g. se
 
 - `data/safety/BlockedWords.kt`: ~580 blocked words in groups (sexual, marriage, medical; each in English, Hebrew, Hebrew in Latin letters). `ALL` feeds `KosherContentFilter` (layer 2). Edit the lists there to add/remove words.
 - The owner explicitly wants marriage and medical information blocked ("זה באמת לא משנה"), so medical emergency questions are refused too. `POLICY_PROMPT` and `CLASSIFIER_PROMPT` were updated to block these topics as well.
-- Hebrew words of 4+ letters also match common endings (ים/ות/ית/י/ה); 3-letter words do not (so "פינה" is not "פין"). Ambiguous everyday words (כוס, כדור, מיון, שבר, תוסף...) were left out on purpose.
+- Endings are final-letter (sofit) aware (`termPattern`): a final letter turns into the regular letter before an ending ("חתן" -> "חתנים"). Terms of 4+ letters match ים/ות/ית/י/ה, shorter terms only ים/ות, so "פינה" is not "פין" but "פינים" is. Ambiguous everyday words (כוס, כדור, מיון, שבר, תוסף...) were left out on purpose.
