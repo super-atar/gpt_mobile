@@ -120,8 +120,8 @@ This fork (super-atar/gpt_mobile) blocks topics forbidden by Jewish law (e.g. se
 - Tests in `KosherContentFilterTest` (disguised, transliterated, and false-positive cases).
 - Suspicious spacing (`hasSuspiciousSpacing`): 4+ single letters in a row separated by spaces/punctuation, or 4+ whitespace chars, is refused like an explicit term (users hide words that way).
 
-## Blocked words, marriage and medical topics (fork-specific)
+## Blocked words (fork-specific)
 
-- `data/safety/BlockedWords.kt`: ~580 blocked words in groups (sexual, marriage, medical; each in English, Hebrew, Hebrew in Latin letters). `ALL` feeds `KosherContentFilter` (layer 2). Edit the lists there to add/remove words.
-- The owner explicitly wants marriage and medical information blocked ("זה באמת לא משנה"), so medical emergency questions are refused too. `POLICY_PROMPT` and `CLASSIFIER_PROMPT` were updated to block these topics as well.
-- Endings are final-letter (sofit) aware (`termPattern`): a final letter turns into the regular letter before an ending ("חתן" -> "חתנים"). Terms of 4+ letters match ים/ות/ית/י/ה, shorter terms only ים/ות, so "פינה" is not "פין" but "פינים" is. Ambiguous everyday words (כוס, כדור, מיון, שבר, תוסף...) were left out on purpose.
+- `data/safety/BlockedWords.kt`: ~516 SEXUAL words only (English, Hebrew, Hebrew in Latin letters). `ALL` feeds `KosherContentFilter` (layer 2). Edit the lists there to add/remove words.
+- The owner wants sexual topics blocked even for innocent/educational questions. Marriage and medical topics are NOT blocked (he first asked for it, then corrected: "אני לא מעוניין לחסום רפואה ונישואין"). `POLICY_PROMPT` and `CLASSIFIER_PROMPT` say the same.
+- Endings are final-letter (sofit) aware (`termPattern`): a final letter turns into the regular letter before an ending ("זין" -> "זינים"). Terms of 4+ letters match ים/ות/ית/י/ה, shorter terms only ים/ות, so "פינה" is not "פין" but "פינים" is. Ambiguous everyday words (כוס, כדור, מיון, שבר, נרתיק, התפשטות, strip...) were left out on purpose.

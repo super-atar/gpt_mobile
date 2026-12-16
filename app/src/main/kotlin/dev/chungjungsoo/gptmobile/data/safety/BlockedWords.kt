@@ -3,13 +3,10 @@ package dev.chungjungsoo.gptmobile.data.safety
 /**
  * Words that are refused locally, before the message is sent to any AI provider.
  *
- * Besides explicit sexual terms, the owner of this fork also wants information about marriage and
- * about medical topics to be blocked (he said that the downside does not matter). Each group is a
- * plain list so that it is easy to add or remove words. Words are matched as whole words after
- * normalization (see [KosherContentFilter.normalizeForMatching]); Hebrew words may carry prefix letters and
- * common endings, for example plural forms.
- *
- * NOTE: because medical words are blocked, a message about a medical emergency is refused too.
+ * Only sexual terms are listed. The owner wants them blocked even in innocent questions. Marriage and
+ * medical topics are NOT blocked. Each group is a plain list so that it is easy to add or remove words.
+ * Words are matched as whole words after normalization (see [KosherContentFilter.normalizeForMatching]);
+ * Hebrew words may carry prefix letters and common endings, for example plural forms.
  */
 object BlockedWords {
     /** Sexual terms in English. */
@@ -26,7 +23,29 @@ object BlockedWords {
         "adulterer", "condom", "condoms", "viagra", "libido", "sperm", "semen", "clitoris", "vulva",
         "testicles", "scrotum", "buttocks", "butt", "boner", "bondage", "dominatrix", "voyeur", "nsfw",
         "erotically", "seduce", "seduction", "seductive", "sensual", "lust", "lustful", "promiscuous",
-        "cumshot", "creampie", "gangbang", "deepthroat", "nympho", "bukkake", "sexcapade", "pedophile"
+        "cumshot", "creampie", "gangbang", "deepthroat", "nympho", "bukkake", "sexcapade", "pedophile",
+        "sexed", "sexier", "sexiest", "sexless", "sexpot", "sexshop", "sexstore", "sextape", "sextoy",
+        "sextoys", "sexologist", "sexology", "intimacy", "intimate", "intimately", "coitus", "copulate",
+        "copulation", "fuck", "fucking", "fucked", "fucker", "fucks", "motherfucker", "cum", "cumming",
+        "cums", "jizz", "wank", "wanker", "wanking", "jerkoff", "jackoff", "fap", "fapping", "dildo",
+        "dildos", "vibrator", "vibrators", "buttplug", "pornhub", "xvideos", "xnxx", "redtube", "youporn",
+        "chaturbate", "livejasmin", "stripchat", "brazzers", "bangbros", "playmate", "centerfold", "nudist",
+        "nudism", "naturist", "nakedness", "undress", "undressing", "lapdance", "escorts", "callgirl",
+        "callgirls", "pimp", "pimps", "pimping", "harlot", "harlots", "floozy", "hussy", "slutty", "whorish",
+        "skank", "bimbo", "nymphomaniac", "nymphomania", "pervert", "perverts", "perverted", "perversion",
+        "pervy", "lecher", "lecherous", "lewd", "lewdness", "obscene", "obscenity", "indecent", "indecency",
+        "smut", "smutty", "raunchy", "steamy", "naughty", "seductress", "temptress", "breasts", "bosom",
+        "busty", "areola", "areolas", "thong", "thongs", "panties", "gstring", "pubic", "pubes", "labia",
+        "anus", "rimjob", "rimming", "fisting", "fellatio", "cunnilingus", "sodomy", "sodomize", "oralsex",
+        "analsex", "handjobs", "blowjobs", "footjob", "titjob", "squirt", "squirting", "kinks", "fetishes",
+        "fetishist", "domination", "sadism", "sadist", "masochism", "masochist", "swinger", "swingers",
+        "orgies", "cuckold", "cuckolding", "hotwife", "voyeurism", "exhibitionist", "exhibitionism",
+        "upskirt", "peeping", "peepshow", "nudie", "nudies", "softcore", "xrated", "pornos", "pornsite",
+        "pornsites", "lusting", "lascivious", "libidinous", "carnal", "carnality", "concubine", "concubines",
+        "mistress", "mistresses", "paramour", "aphrodisiac", "aphrodisiacs", "erogenous", "orgasmic",
+        "ejaculated", "ejaculating", "erections", "arouse", "arouses", "arousing", "foreskin", "hymen",
+        "virginity", "deflower", "deflowering", "contraception", "contraceptive", "contraceptives",
+        "spermicide", "lube", "lubes", "genitalia", "crotch"
     )
 
     /** Sexual terms in Hebrew. */
@@ -37,88 +56,31 @@ object BlockedWords {
         "ציצי", "פין", "אשכים", "ואגינה", "זנות", "זונה", "זונות", "מציצה", "חרמן", "חרמנית", "חרמנות",
         "זקפה", "שפיכה", "ליקוק", "חשפנית", "חשפנות", "חשפנים", "בורדל", "תחתונים", "חזייה", "סאדו",
         "מזוכיזם", "סדיזם", "עריות", "ניאוף", "נואף", "נואפת", "הזרעה", "מיניות", "מינית", "מיניים", "תשמיש",
-        "משגל", "מתעלס", "סקסשופ", "כוסית", "מזדיין", "זיינה", "נימפומנית", "אונס",
-        "פיתוי", "פיתויים", "זימה", "פריצות", "פרוצה", "פרוץ", "הפקרות"
+        "משגל", "מתעלס", "סקסשופ", "כוסית", "מזדיין", "זיינה", "נימפומנית", "אונס", "פיתוי", "פיתויים",
+        "זימה", "פריצות", "פרוצה", "פרוץ", "הפקרות", "אינטימי", "אינטימית", "אינטימיות", "אינטימיים",
+        "זיונית", "מזיינת", "יזיין", "מזדיינת", "אונן", "אוננתי", "מאוננת", "אוננים", "ליקוקים", "סקסולוגיה",
+        "סקסולוג", "סקסולוגית", "ויברטור", "דילדו", "קונדום", "קונדומים", "מחשוף", "מעורטל", "מעורטלת",
+        "ערווה", "ערוה", "בעילה", "בועל", "התעלסות", "מתעלסים", "נואפים", "ניאופים", "פילגש", "פילגשים",
+        "מאהב", "מאהבת", "מאהבים", "זמה", "מופקר", "מופקרת", "שרמוטה", "שרמוטות", "חרמנים", "כוסיות",
+        "זיינתי", "עכוז", "עכוזים", "פות", "פטמה", "פטמות", "קליטוריס", "בולבול",
+        "הזדיינות", "מזדיינים", "פורנוגרפים", "פורנוגרפיות", "עירומי", "לעירום", "מעורטלים", "שדיים", "שדיה",
+        "חשפניות", "סקסים", "סקסיות", "תשמישי", "אורגיה", "אורגיות", "אורגיית", "ליטוף", "ליטופים",
+        "תאוות",
+        "תאוותנית", "תאוותן", "זקור", "זקורה", "זקפות", "אוננו", "מאוננים", "הוללות", "הוללים",
+        "מופקרות", "פרוצות", "פרוצים"
     )
 
     /** Sexual terms in Hebrew written with Latin letters. */
     val SEXUAL_LATIN: List<String> = listOf(
         "seks", "seksi", "seksual", "seksualit", "seksualiyut", "pornografia", "pornografya", "erotika",
         "erotit", "onanut", "ziyun", "lezayen", "zonot", "zonah", "znut", "charman", "charmanit",
-        "chashfanit", "orgazma", "ervah", "ervat", "nisuf", "noef", "gilui"
-    )
-
-    /** Marriage terms in Hebrew. */
-    val MARRIAGE_HE: List<String> = listOf(
-        "חתונה", "חתונות", "נישואין", "נישואים", "נשואים", "נשוי", "נשואה", "להתחתן", "מתחתן", "מתחתנת",
-        "התחתנות", "חתן", "חתנים", "כלה", "כלות", "שידוך", "שידוכים", "שדכן", "שדכנית", "שדכנות", "זוגיות",
-        "זיווג", "אירוסין", "ארוסה", "ארוס", "כתובה", "חופה", "קידושין", "גירושין", "גט", "גרושה", "גרוש",
-        "גרושים", "אלמנה", "אלמן", "הכרויות", "דייט", "דייטים", "דייטינג", "רווק", "רווקה", "רווקים",
-        "רווקות", "מאורס", "מאורסת", "מאורסים", "בשידוך", "נדה", "נידה", "טהרה", "טהרת", "מקווה", "מקוואות",
-        "זיווגים", "יחוד", "יחסים", "אישות", "הנישואין", "התארסות", "התארס", "התארסה", "מחזר",
-        "מחזרת", "חיזור", "חיזורים", "נישואי", "נישואיה"
-    )
-
-    /** Marriage terms in English. */
-    val MARRIAGE_EN: List<String> = listOf(
-        "marriage", "marriages", "marry", "married", "marrying", "wedding", "weddings", "bride", "brides",
-        "groom", "grooms", "fiance", "fiancee", "engagement", "engaged", "dating", "divorce", "divorced",
-        "divorcee", "husband", "husbands", "wife", "wives", "spouse", "spouses", "matchmaker", "matchmaking",
-        "shidduch", "honeymoon", "bachelor", "bachelorette", "newlywed", "newlyweds", "betrothal",
-        "betrothed", "ketubah", "chuppah", "mikveh", "niddah", "anniversary", "boyfriend", "girlfriend"
-    )
-
-    /** Marriage terms in Hebrew written with Latin letters. */
-    val MARRIAGE_LATIN: List<String> = listOf(
-        "chatuna", "chasuna", "chatunah", "nisuin", "nisuim", "shiduch", "shidduchim", "shiduchim",
-        "kiddushin", "kidushin", "ketuba", "chuppa", "chupa", "gerushin", "zugiut", "zugiyut", "mikve",
-        "nida", "hatan", "kalla"
-    )
-
-    /** Medical terms in Hebrew. */
-    val MEDICAL_HE: List<String> = listOf(
-        "רופא", "רופאה", "רופאים", "רפואה", "רפואי", "רפואית", "תרופה", "תרופות", "מחלה", "מחלות", "חולה",
-        "אבחון", "אבחנה", "תסמין", "תסמינים", "סימפטומים", "אנטיביוטיקה", "חיסון", "חיסונים", "מינון",
-        "מרשם", "קורונה", "סרטן", "סוכרת", "אסתמה", "אלרגיה", "אלרגיות", "דלקת", "זיהום", "פציעה", "פציעות",
-        "אשפוז", "רנטגן", "אולטרסאונד", "אמבולנס", "מרפאה", "רוקח", "רוקחת", "כימותרפיה",
-        "הקרנות", "דיאליזה", "השתלה", "אינסולין", "אקמול", "נורופן", "אופטלגין", "אספירין", "איבופרופן",
-        "פרצטמול", "טבליות", "פנצילין", "סטרואידים",
-        "קורטיזון", "ניתוחים", "כאבים", "כאב", "שיעול", "נזלת", "צינון", "שפעת", "מיגרנה", "הרדמה", "הרדמות",
-        "פסיכיאטר", "פסיכיאטריה", "פסיכולוג", "פסיכולוגית", "פסיכולוגיה", "דיכאון", "חרדה",
-        "חרדות", "אוטיזם", "אפילפסיה", "פרקינסון", "אלצהיימר", "שבץ",
-        "התקף", "התקפים", "כולסטרול", "השמנה", "הרזיה", "דיאטה", "דיאטנית", "תזונאית", "תזונאי", "הריון",
-        "הריונות", "לידה", "לידות", "גניקולוג", "גינקולוג", "גינקולוגית", "מיילדת", "מיילדות", "פוריות",
-        "עקרות", "הפריה", "אורתופד", "אורתופדיה", "קרדיולוג", "קרדיולוגיה", "נוירולוג", "נוירולוגיה",
-        "אונקולוג", "אונקולוגיה", "דרמטולוג", "דרמטולוגיה", "שיננית", "טיפולים",
-        "פיזיותרפיה", "פיזיותרפיסט", "בדיקות", "מעבדה", "מעבדות", "פתולוגיה", "גנטיקה", "גנטי",
-        "ויטמין", "ויטמינים"
-    )
-
-    /** Medical terms in English. */
-    val MEDICAL_EN: List<String> = listOf(
-        "doctor", "doctors", "medicine", "medicines", "medication", "medications", "medical", "symptom",
-        "symptoms", "diagnosis", "diagnose", "disease", "diseases", "illness", "sickness", "surgery",
-        "surgeon", "antibiotic", "antibiotics", "vaccine", "vaccines", "vaccination", "dosage", "dose",
-        "prescription", "prescriptions", "cancer", "diabetes", "asthma", "allergy", "allergies", "infection",
-        "infections", "hospital", "hospitals", "clinic", "clinics", "pharmacy", "pharmacist", "injury",
-        "injuries", "fracture", "therapy", "therapist", "psychiatrist", "psychologist", "psychiatry",
-        "depression", "anxiety", "headache", "headaches", "fever", "cough", "pills", "pill", "tablets",
-        "ibuprofen", "paracetamol", "acamol", "aspirin", "insulin", "chemotherapy", "nurse", "nurses",
-        "patient", "patients", "covid", "coronavirus", "flu", "migraine", "antidepressant",
-        "antidepressants", "painkiller", "painkillers", "steroids", "cortisone", "pregnancy", "pregnant",
-        "gynecologist", "obstetrician", "cardiologist", "neurologist", "oncologist", "dermatologist",
-        "orthopedic", "physiotherapy", "vitamin", "vitamins", "supplement", "supplements", "cholesterol",
-        "hypertension", "stroke", "epilepsy", "autism", "alzheimer", "parkinson", "anesthesia", "ambulance",
-        "xray", "ultrasound", "mri", "biopsy"
-    )
-
-    /** Medical terms in Hebrew written with Latin letters. */
-    val MEDICAL_LATIN: List<String> = listOf(
-        "rofe", "rofa", "refua", "refuah", "trufa", "trufot", "machala", "machalot", "tasmin", "tasminim",
-        "nurofen", "optalgin", "mirsham", "chisun", "chisunim"
+        "chashfanit", "orgazma", "ervah", "ervat", "nisuf", "noef", "gilui", "ziun", "ziunim", "zayen",
+        "mezayen", "mitzayen", "kusit", "kusiot", "charmanim", "charmanut", "onan", "nipuf", "niuf",
+        "mishgal", "tashmish", "erva", "arva", "pilegesh", "meahev", "meahevet", "shirmuta", "sharmuta",
+        "bolbol", "chashfan", "chashfanim", "chashfanut", "eroti", "erotiyut", "seksologia", "seksolog",
+        "kondom", "kondomim", "ptema", "nartik", "sharmutot", "mezaynim", "zonati", "zonatit"
     )
 
     /** Every blocked word, all groups together. */
-    val ALL: List<String> = SEXUAL_EN + SEXUAL_HE + SEXUAL_LATIN + MARRIAGE_HE + MARRIAGE_EN + MARRIAGE_LATIN +
-        MEDICAL_HE + MEDICAL_EN + MEDICAL_LATIN
+    val ALL: List<String> = SEXUAL_EN + SEXUAL_HE + SEXUAL_LATIN
 }

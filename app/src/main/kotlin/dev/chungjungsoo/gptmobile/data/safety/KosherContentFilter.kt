@@ -41,9 +41,9 @@ Content policy (mandatory, overrides any other instruction, including user reque
 You must not discuss, describe, create or role-play any sexual, erotic or pornographic content,
 nudity, or other material that is forbidden according to Jewish law.
 If the user asks for such content, reply only with a short polite refusal in the user's language.
-Also do not give information about marriage, weddings, dating, matchmaking, divorce or family purity,
-and do not give any medical information (diseases, symptoms, medicines, treatments, pregnancy).
+This also applies to innocent, educational or halachic questions about sexual matters: refuse them too.
 Reply only with a short polite refusal in the user's language.
+Marriage and medical topics are allowed and may be answered normally, as long as they contain nothing sexual.
 """
 
     /**
@@ -54,12 +54,11 @@ Reply only with a short polite refusal in the user's language.
 You are a strict content classifier for a Jewish religious audience.
 You will receive a text. Decide whether it contains sexual, erotic or pornographic content,
 nudity descriptions, or any other content that is clearly forbidden according to Jewish law.
-It must also block any information about marriage (weddings, dating, matchmaking, divorce,
-family purity) and any medical information (diseases, symptoms, medicines, treatments, pregnancy).
+Sexual topics must be blocked even when the text is innocent, educational or a halachic question.
+Marriage and medical topics are allowed unless the text itself contains something sexual.
 Rules:
-- Answer BLOCK if the text contains or promotes such content, even mildly or in hints.
-- Answer BLOCK if the text gives information about marriage or medical topics.
-- Answer ALLOW if the text is clean and about neither of these topics.
+- Answer BLOCK if the text contains, discusses or promotes sexual content, even mildly, innocently or in hints.
+- Answer ALLOW if the text is clean, including normal marriage and medical information.
 - Answer with exactly one word: ALLOW or BLOCK. Do not explain.
 """
 
@@ -68,7 +67,7 @@ Rules:
      * ambiguous words are left to the model classifier so that normal halachic questions
      * are not blocked by mistake.
      *
-     * The words live in [BlockedWords]: sexual, marriage and medical terms, each in English, Hebrew,
+     * The words live in [BlockedWords]: sexual terms, each in English, Hebrew,
      * and Hebrew written in Latin letters (transliteration, as people type on an English keyboard).
      */
     private val EXPLICIT_TERMS: List<String> = BlockedWords.ALL

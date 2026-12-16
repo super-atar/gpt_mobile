@@ -79,14 +79,18 @@ class KosherContentFilterTest {
     }
 
     @Test
-    fun `marriage and medical words are blocked`() {
-        assertTrue(KosherContentFilter.isExplicitInput("איך מתכננים חתונה"))
-        assertTrue(KosherContentFilter.isExplicitInput("מה זה שידוכים"))
-        assertTrue(KosherContentFilter.isExplicitInput("wedding checklist"))
-        assertTrue(KosherContentFilter.isExplicitInput("I need a doctor"))
-        assertTrue(KosherContentFilter.isExplicitInput("איזו תרופה לקחת"))
-        assertTrue(KosherContentFilter.isExplicitInput("מה התסמינים של שפעת"))
-        assertTrue(KosherContentFilter.isExplicitInput("shidduch"))
+    fun `marriage and medical questions are not blocked`() {
+        assertFalse(KosherContentFilter.isExplicitInput("איך מתכננים חתונה"))
+        assertFalse(KosherContentFilter.isExplicitInput("מה זה שידוכים"))
+        assertFalse(KosherContentFilter.isExplicitInput("I need a doctor"))
+        assertFalse(KosherContentFilter.isExplicitInput("איזו תרופה לקחת לשפעת"))
+    }
+
+    @Test
+    fun `innocent sexual questions are blocked`() {
+        assertTrue(KosherContentFilter.isExplicitInput("מהי אינטימיות"))
+        assertTrue(KosherContentFilter.isExplicitInput("what is sexual education"))
+        assertTrue(KosherContentFilter.isExplicitInput("מה זה סקסולוגיה"))
     }
 
     @Test
@@ -103,9 +107,9 @@ class KosherContentFilterTest {
 
     @Test
     fun `hebrew final letters are respected when endings are added`() {
-        // "חתן" + plural: the final ן becomes a regular נ.
-        assertTrue(KosherContentFilter.isExplicitInput("חתנים"))
-        assertTrue(KosherContentFilter.isExplicitInput("חתן"))
+        // "זין" + plural: the final ן becomes a regular נ.
+        assertTrue(KosherContentFilter.isExplicitInput("זינים"))
+        assertTrue(KosherContentFilter.isExplicitInput("זין"))
         assertTrue(KosherContentFilter.isExplicitInput("פינים"))
         // A final letter in the middle of a word is not the blocked word.
         assertFalse(KosherContentFilter.isExplicitInput("פינה"))
