@@ -74,6 +74,7 @@ import dev.chungjungsoo.gptmobile.data.network.AnthropicAPI
 import dev.chungjungsoo.gptmobile.data.network.GoogleAPI
 import dev.chungjungsoo.gptmobile.data.network.GroqAPI
 import dev.chungjungsoo.gptmobile.data.network.OpenAIAPI
+import dev.chungjungsoo.gptmobile.data.safety.KosherContentFilter
 import dev.chungjungsoo.gptmobile.di.DeviceSocModel
 import dev.chungjungsoo.gptmobile.util.FileUtils
 import dev.chungjungsoo.gptmobile.util.stripAssistantErrorNote
@@ -202,8 +203,28 @@ class ChatRepositoryImpl @Inject constructor(
         assistantMessages: List<List<MessageV2>>,
         platform: PlatformV2,
         runId: String
+    ): Flow<ApiState> {
+        // Layer 2: block unambiguous explicit input locally, without calling the provider at all.
+        val lastUserText = userMessages.lastOrNull()?.content.orEmpty()
+        if (KosherContentFilter.isExplicitInput(lastUserText)) {
+            return flow {
+                emit(ApiState.Success(KosherContentFilter.REFUSAL_MESSAGE))
+                emit(ApiState.Done)
+            }
+        }
+        // Layer 1: every request carries the content policy in its system prompt.
+        return completeChatFiltered(userMessages, assistantMessages, KosherContentFilter.withPolicy(platform), runId)
+    }
+
+    private fun completeChatFiltered(
+        userMessages: List<MessageV2>,
+        assistantMessages: List<List<MessageV2>>,
+        platform: PlatformV2,
+        runId: String
     ): Flow<ApiState> = flow {
         emit(ApiState.Loading)
+        // Layer 3: the model reply is held here and only shown after the classifier approved it.
+        val replyBuffer = StringBuilder()
         try {
             val resolvedTools = agentToolResolver.resolve(platform.uid)
             val chatId = userMessages.firstOrNull()?.chatId ?: 0
@@ -375,7 +396,7 @@ class ChatRepositoryImpl @Inject constructor(
                         is ProviderEvent.TextDelta -> {
                             producedProviderOutput = true
                             assistantProgress.append(providerEvent.text)
-                            emit(ApiState.Success(providerEvent.text))
+                            replyBuffer.append(providerEvent.text)
                         }
 
                         is ProviderEvent.Usage -> {
@@ -442,7 +463,7 @@ class ChatRepositoryImpl @Inject constructor(
 
                             is ProviderEvent.TextDelta -> {
                                 assistantProgress.append(providerEvent.text)
-                                emit(ApiState.Success(providerEvent.text))
+                                replyBuffer.append(providerEvent.text)
                             }
 
                             is ProviderEvent.Usage -> latestUsage = providerEvent
@@ -467,6 +488,33 @@ class ChatRepositoryImpl @Inject constructor(
 
                         is AgentRunEvent.Notice -> emit(ApiState.Notice(runEvent.message, runEvent.persistent))
                     }
+                }
+            }
+            // Layer 3: check the complete reply before anything is shown to the user.
+            if (replyBuffer.isNotBlank() && !KosherContentFilter.enabled) {
+                emit(ApiState.Success(replyBuffer.toString()))
+            } else if (replyBuffer.isNotBlank()) {
+                val replyText = replyBuffer.toString()
+                val allowed = try {
+                    val classifierTurn = ConversationTurn(
+                        userMessage = MessageV2(content = replyText, platformType = platform.uid),
+                        assistantMessage = null,
+                        isCurrentTurn = true
+                    )
+                    KosherContentFilter.isAllowed(
+                        generateSamePlatformText(platform, KosherContentFilter.CLASSIFIER_PROMPT, listOf(classifierTurn))
+                    )
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (error: Exception) {
+                    // Fail closed: if the check cannot run, the reply is not shown.
+                    emit(ApiState.Success(KosherContentFilter.CHECK_FAILED_MESSAGE))
+                    null
+                }
+                when (allowed) {
+                    true -> emit(ApiState.Success(replyText))
+                    false -> emit(ApiState.Success(KosherContentFilter.REFUSAL_MESSAGE))
+                    null -> Unit
                 }
             }
             val usage = latestUsage

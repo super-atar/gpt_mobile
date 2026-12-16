@@ -3,6 +3,7 @@ package dev.chungjungsoo.gptmobile.data.repository
 import android.content.ContextWrapper
 import com.sun.net.httpserver.HttpServer
 import dev.chungjungsoo.gptmobile.data.ModelConstants
+import dev.chungjungsoo.gptmobile.data.safety.KosherContentFilter
 import dev.chungjungsoo.gptmobile.data.agent.provider.LiteRtLmAdapter
 import dev.chungjungsoo.gptmobile.data.agent.tool.AgentToolResolver
 import dev.chungjungsoo.gptmobile.data.agent.tool.McpClientManager
@@ -87,9 +88,22 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.After
+import org.junit.Before
 import org.junit.Test
 
 class ChatRepositoryImplTest {
+
+    // These tests check the plain provider flow, so the content filter is switched off for them.
+    @Before
+    fun disableContentFilter() {
+        KosherContentFilter.enabled = false
+    }
+
+    @After
+    fun restoreContentFilter() {
+        KosherContentFilter.enabled = true
+    }
 
     @Test(expected = IllegalStateException::class)
     fun `blank response input without encodable parts throws`() {

@@ -325,7 +325,8 @@ class AnthropicMessagesAdapter @Inject constructor(
                     stream = platform.stream,
                     systemPrompt = prepared?.instructions ?: platform.systemPrompt,
                     temperature = if (isThinkingActive) null else platform.temperature,
-                    topP = if (isThinkingActive) null else platform.topP,
+                    // Newer Claude models reject top_p ("top_p is deprecated for this model"), so it is never sent.
+                    topP = null,
                     thinking = thinkingPolicy.config,
                     outputConfig = effort?.let { thinkingPolicy.outputEffort?.let { value -> OutputConfig(effort = value) } },
                     tools = tools.takeIf { it.isNotEmpty() }?.map { definition ->
