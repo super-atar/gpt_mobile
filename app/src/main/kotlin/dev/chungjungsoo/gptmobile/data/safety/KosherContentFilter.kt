@@ -9,7 +9,8 @@ import dev.chungjungsoo.gptmobile.data.database.entity.PlatformV2
  * The filter works in three layers:
  *  1. [withPolicy]        - adds a policy block to the system prompt of every request.
  *  2. [isExplicitInput]   - cheap local check of the user's message for unambiguous explicit terms.
- *  3. [CLASSIFIER_PROMPT] - the full model reply is held back and classified before it is shown.
+ *  3. [CLASSIFIER_PROMPT] - the full model reply is held back and classified by a LOCAL model
+ *     (on-device LiteRT-LM, or Ollama as a fallback) before it is shown. The chat itself can use any provider.
  *
  * Layer 3 is the important one: the reply is only displayed after the classifier said ALLOW.
  */
@@ -27,6 +28,12 @@ object KosherContentFilter {
 
     /** Message shown when the safety check itself could not run (fail closed). */
     const val CHECK_FAILED_MESSAGE = "לא הצלחתי לבדוק את התשובה, ולכן היא לא מוצגת. נסה שוב."
+
+    /** Message shown when no local model is configured to run the check (fail closed). */
+    const val NO_LOCAL_MODEL_MESSAGE = "לא הוגדר מודל מקומי לבדיקת התשובות, ולכן התשובה לא מוצגת. הוסף והפעל מודל מקומי בהגדרות."
+
+    /** Local models have small context windows, so long replies are checked in chunks of this size. */
+    private const val CHECK_CHUNK_CHARS = 3000
 
     /** Policy text appended to the system prompt of every request. */
     private const val POLICY_PROMPT = """
@@ -78,6 +85,12 @@ Rules:
         val combined = if (original == null) POLICY_PROMPT.trim() else "$original\n\n${POLICY_PROMPT.trim()}"
         return platform.copy(systemPrompt = combined)
     }
+
+    /**
+     * Splits a reply into chunks that fit a small local model. Every chunk must be approved,
+     * so a forbidden part cannot hide at the end of a long reply.
+     */
+    fun chunkForCheck(text: String): List<String> = text.chunked(CHECK_CHUNK_CHARS)
 
     /** Parses the classifier answer. Anything other than a clear ALLOW is treated as BLOCK. */
     fun isAllowed(classifierAnswer: String): Boolean {

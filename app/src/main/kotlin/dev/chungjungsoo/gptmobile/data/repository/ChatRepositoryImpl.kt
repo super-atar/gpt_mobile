@@ -495,15 +495,25 @@ class ChatRepositoryImpl @Inject constructor(
                 emit(ApiState.Success(replyBuffer.toString()))
             } else if (replyBuffer.isNotBlank()) {
                 val replyText = replyBuffer.toString()
+                // The check always runs on a local model, never on the provider used for the chat.
+                val checkerPlatform = findLocalCheckerPlatform()
                 val allowed = try {
-                    val classifierTurn = ConversationTurn(
-                        userMessage = MessageV2(content = replyText, platformType = platform.uid),
-                        assistantMessage = null,
-                        isCurrentTurn = true
-                    )
-                    KosherContentFilter.isAllowed(
-                        generateSamePlatformText(platform, KosherContentFilter.CLASSIFIER_PROMPT, listOf(classifierTurn))
-                    )
+                    if (checkerPlatform == null) {
+                        emit(ApiState.Success(KosherContentFilter.NO_LOCAL_MODEL_MESSAGE))
+                        null
+                    } else {
+                        // Every chunk of the reply must be approved.
+                        KosherContentFilter.chunkForCheck(replyText).all { chunk ->
+                            val classifierTurn = ConversationTurn(
+                                userMessage = MessageV2(content = chunk, platformType = checkerPlatform.uid),
+                                assistantMessage = null,
+                                isCurrentTurn = true
+                            )
+                            KosherContentFilter.isAllowed(
+                                generateSamePlatformText(checkerPlatform, KosherContentFilter.CLASSIFIER_PROMPT, listOf(classifierTurn))
+                            )
+                        }
+                    }
                 } catch (error: CancellationException) {
                     throw error
                 } catch (error: Exception) {
@@ -846,6 +856,16 @@ class ChatRepositoryImpl @Inject constructor(
         val toolDefinitionTokens = resolvedTools?.let(::estimateAssignedToolDefinitionTokens) ?: 0
         val hasTools = resolvedTools?.isNotEmpty() ?: true
         return compactionCoordinator.validateDraft(platform, message, toolDefinitionTokens, outputReserveTokens(platform, hasTools))?.toResult()
+    }
+
+    /**
+     * Picks the platform that runs the content check: an enabled on-device LiteRT-LM model first,
+     * otherwise an enabled Ollama server. Returns null when no local model is configured.
+     */
+    private suspend fun findLocalCheckerPlatform(): PlatformV2? {
+        val platforms = settingRepository.fetchPlatformV2s().filter { it.enabled }
+        return platforms.firstOrNull { it.compatibleType == ClientType.LITERT_LM }
+            ?: platforms.firstOrNull { it.compatibleType == ClientType.OLLAMA }
     }
 
     private suspend fun generateSamePlatformText(platform: PlatformV2, systemPrompt: String, turns: List<ConversationTurn>): String {

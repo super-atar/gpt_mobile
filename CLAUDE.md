@@ -85,7 +85,7 @@ This fork (super-atar/gpt_mobile) blocks topics forbidden by Jewish law (e.g. se
 - Code: `data/safety/KosherContentFilter.kt`, wired into `ChatRepositoryImpl.completeChat` (wrapper) and `completeChatFiltered`.
 - Layer 1: policy text is appended to the system prompt of every request (`withPolicy`).
 - Layer 2: unambiguous explicit terms in the user's message are refused locally, with no provider call (`isExplicitInput`).
-- Layer 3 (most important): the model reply is buffered (no live streaming), classified with a second call on the SAME platform via `generateSamePlatformText` (`CLASSIFIER_PROMPT`, answer ALLOW/BLOCK), and shown only if ALLOW. Anything unclear is treated as BLOCK; if the check fails, the reply is not shown (fail closed).
+- Layer 3 (most important): the model reply is buffered (no live streaming), classified by a LOCAL model (first enabled LiteRT-LM platform, else enabled Ollama; see `findLocalCheckerPlatform`) via `generateSamePlatformText` (`CLASSIFIER_PROMPT`, answer ALLOW/BLOCK), in chunks of 3000 chars that must all be ALLOW. The chat itself uses any provider (e.g. cloud). Anything unclear is BLOCK; if no local model is enabled or the check fails, the reply is not shown (fail closed).
 - `KosherContentFilter.enabled` is a master switch. It is always true in the app; `ChatRepositoryImplTest` sets it to false to test the plain provider flow.
 - Anthropic requests never send `top_p` (newer Claude models reject it): see `AnthropicMessagesAdapter` in `ProviderAdapters.kt`.
 - Tests: `KosherContentFilterTest`. No Android SDK in the cloud workspace, so builds and tests run only on GitHub Actions.

@@ -30,4 +30,12 @@ class KosherContentFilterTest {
         assertFalse(KosherContentFilter.isAllowed("maybe"))
         assertFalse(KosherContentFilter.isAllowed("ALLOW but BLOCK"))
     }
+
+    @Test
+    fun `long replies are split into chunks and nothing is lost`() {
+        val text = "a".repeat(7000)
+        val chunks = KosherContentFilter.chunkForCheck(text)
+        assertTrue(chunks.size == 3)
+        assertTrue(chunks.joinToString("") == text)
+    }
 }
