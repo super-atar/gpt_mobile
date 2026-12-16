@@ -111,3 +111,10 @@ This fork (super-atar/gpt_mobile) blocks topics forbidden by Jewish law (e.g. se
 - `data/safety/BlockedLog.kt`: object persisting the last 100 blocked items in SharedPreferences (time, kind INPUT/REPLY/CHECK_FAILED, user question cut to 120 chars; the blocked reply is NEVER stored). `init(context)` is called in `GPTMobileApp.onCreate`; before that all calls are no-ops (unit tests).
 - Recorded in `ChatRepositoryImpl` where the refusal/check-failed/no-local-model messages are emitted.
 - Screen `presentation/ui/setting/BlockedLogScreen.kt`, route `Route.BLOCKED_LOG`, opened from Settings > "סינון תוכן" > "מה נחסם".
+
+## Layer 2 normalization (fork-specific)
+
+- `KosherContentFilter.isExplicitInput` first runs `normalizeForMatching`: NFKD, strips niqqud/accents/invisible chars (zero width space), lower-case, maps Cyrillic/Greek look-alikes and leetspeak (0,1,3,4,5,7,@,$) to Latin letters.
+- Two regexes on the normalized text: whole-word (`WORD_REGEX`, Hebrew prefix letters allowed) and spaced-out (`SPACED_REGEX`, a separator between EVERY letter, terms of 4+ letters, so "top or not" is not blocked).
+- Term list = English + Hebrew + Hebrew written in Latin letters (e.g. pornografia, seks, seksi). Ambiguous words stay with the local classifier.
+- Tests in `KosherContentFilterTest` (disguised, transliterated, and false-positive cases).

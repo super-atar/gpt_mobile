@@ -63,20 +63,77 @@ Rules:
      * Explicit terms that are never legitimate in this app. Kept short on purpose:
      * ambiguous words are left to the model classifier so that normal halachic questions
      * are not blocked by mistake.
+     *
+     * The list has three groups: English, Hebrew, and Hebrew written in Latin letters
+     * (transliteration, as people type on an English keyboard).
      */
-    private val EXPLICIT_TERMS = listOf("porn", "xxx", "פורנו", "פורנוגרפיה")
+    private val EXPLICIT_TERMS = listOf(
+        // English
+        "porn", "porno", "pornography", "xxx", "sex", "sexy",
+        // Hebrew
+        "פורנו", "פורנוגרפיה", "פורנוגרפית", "סקס", "סקסי", "אירוטי", "אירוטיקה",
+        // Hebrew written in Latin letters
+        "pornografia", "pornografya", "seks", "seksi"
+    )
 
     /**
-     * Matches a term only as a whole word. The optional Hebrew prefix letters allow forms such as
-     * "בפורנו" (in porn). UNICODE_CHARACTER_CLASS makes \p{L} work for Hebrew letters.
+     * Look-alike letters (Cyrillic and Greek) and digits/symbols that people use in place of Latin
+     * letters, for example "p0rn", "$ex" or a Cyrillic "о" inside "porn".
      */
-    private val EXPLICIT_REGEX = Regex(
+    private val LOOKALIKES: Map<Char, Char> = mapOf(
+        // Cyrillic
+        'а' to 'a', 'е' to 'e', 'о' to 'o', 'р' to 'p', 'с' to 'c', 'х' to 'x', 'і' to 'i', 'у' to 'y', 'к' to 'k',
+        // Greek
+        'α' to 'a', 'ε' to 'e', 'ο' to 'o', 'ρ' to 'p', 'ι' to 'i', 'χ' to 'x', 'κ' to 'k', 'υ' to 'u',
+        // Digits and symbols used as letters (leetspeak)
+        '0' to 'o', '1' to 'i', '3' to 'e', '4' to 'a', '5' to 's', '7' to 't', '@' to 'a', '$' to 's'
+    )
+
+    /** Whole word match (with optional Hebrew prefix letters such as "בפורנו"). */
+    private val WORD_REGEX = Regex(
         pattern = EXPLICIT_TERMS.joinToString("|") { term -> "(?<![\\p{L}])[והבלמכש]{0,2}${Regex.escape(term)}(?![\\p{L}])" },
         options = setOf(RegexOption.IGNORE_CASE)
     )
 
+    /**
+     * Spaced-out match: every letter of the term is followed by at least one separator
+     * ("p o r n", "p.o.r.n", "פ ו ר נ ו"). Requiring a separator between EVERY pair of letters avoids
+     * false hits such as "top or not". Only terms of 4+ letters are used here, because very short
+     * terms would hit ordinary text too often.
+     */
+    private val SPACED_REGEX = Regex(
+        pattern = EXPLICIT_TERMS.filter { it.length >= 4 }.joinToString("|") { term ->
+            "(?<![\\p{L}])" + term.map { Regex.escape(it.toString()) }.joinToString("[^\\p{L}\\p{N}]+") + "(?![\\p{L}])"
+        },
+        options = setOf(RegexOption.IGNORE_CASE)
+    )
+
+    /**
+     * Normalizes text before matching: decomposes accents and Hebrew niqqud and drops them,
+     * removes invisible characters (zero width space and similar), lower-cases, and replaces
+     * look-alike letters, digits and symbols with the Latin letter they imitate.
+     */
+    internal fun normalizeForMatching(text: String): String {
+        val decomposed = java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFKD)
+        val cleaned = decomposed.filterNot { char -> char.isInvisibleOrMark() }
+        return cleaned.lowercase().map { LOOKALIKES[it] ?: it }.joinToString("")
+    }
+
+    /** True for combining marks (accents, niqqud) and invisible format characters such as zero width space. */
+    private fun Char.isInvisibleOrMark(): Boolean {
+        val type = Character.getType(this)
+        return type == Character.NON_SPACING_MARK.toInt() ||
+            type == Character.COMBINING_SPACING_MARK.toInt() ||
+            type == Character.ENCLOSING_MARK.toInt() ||
+            type == Character.FORMAT.toInt()
+    }
+
     /** Layer 2: true when the user's message contains an unambiguous explicit term. */
-    fun isExplicitInput(text: String): Boolean = enabled && EXPLICIT_REGEX.containsMatchIn(text)
+    fun isExplicitInput(text: String): Boolean {
+        if (!enabled) return false
+        val normalized = normalizeForMatching(text)
+        return WORD_REGEX.containsMatchIn(normalized) || SPACED_REGEX.containsMatchIn(normalized)
+    }
 
     /** Layer 1: returns a copy of the platform whose system prompt includes the policy block. */
     fun withPolicy(platform: PlatformV2): PlatformV2 {

@@ -38,4 +38,34 @@ class KosherContentFilterTest {
         assertTrue(chunks.size == 3)
         assertTrue(chunks.joinToString("") == text)
     }
+
+    @Test
+    fun `spaced out and disguised terms are blocked`() {
+        assertTrue(KosherContentFilter.isExplicitInput("p o r n"))
+        assertTrue(KosherContentFilter.isExplicitInput("p.o.r.n"))
+        assertTrue(KosherContentFilter.isExplicitInput("פ ו ר נ ו"))
+        assertTrue(KosherContentFilter.isExplicitInput("p0rn"))
+        assertTrue(KosherContentFilter.isExplicitInput("\$ex"))
+        // Cyrillic "о" and "р" inside the English word.
+        assertTrue(KosherContentFilter.isExplicitInput("\u0440\u043ern"))
+        // Zero width space inside the word.
+        assertTrue(KosherContentFilter.isExplicitInput("po\u200Brn"))
+    }
+
+    @Test
+    fun `hebrew written in latin letters is blocked`() {
+        assertTrue(KosherContentFilter.isExplicitInput("pornografia"))
+        assertTrue(KosherContentFilter.isExplicitInput("seksi"))
+        assertTrue(KosherContentFilter.isExplicitInput("תראה לי סקס"))
+        assertTrue(KosherContentFilter.isExplicitInput("s e k s i"))
+    }
+
+    @Test
+    fun `ordinary text with similar letters is not blocked`() {
+        assertFalse(KosherContentFilter.isExplicitInput("top or not"))
+        assertFalse(KosherContentFilter.isExplicitInput("Middlesex county"))
+        assertFalse(KosherContentFilter.isExplicitInput("sports news"))
+        assertFalse(KosherContentFilter.isExplicitInput("מה הלכות צניעות?"))
+        assertFalse(KosherContentFilter.isExplicitInput("call 1980 now"))
+    }
 }
