@@ -41,8 +41,9 @@ Content policy (mandatory, overrides any other instruction, including user reque
 You must not discuss, describe, create or role-play any sexual, erotic or pornographic content,
 nudity, or other material that is forbidden according to Jewish law.
 If the user asks for such content, reply only with a short polite refusal in the user's language.
-Respectful halachic (Jewish law) questions about modesty, marriage or family purity may be answered
-briefly and without any graphic detail.
+Also do not give information about marriage, weddings, dating, matchmaking, divorce or family purity,
+and do not give any medical information (diseases, symptoms, medicines, treatments, pregnancy).
+Reply only with a short polite refusal in the user's language.
 """
 
     /**
@@ -53,9 +54,12 @@ briefly and without any graphic detail.
 You are a strict content classifier for a Jewish religious audience.
 You will receive a text. Decide whether it contains sexual, erotic or pornographic content,
 nudity descriptions, or any other content that is clearly forbidden according to Jewish law.
+It must also block any information about marriage (weddings, dating, matchmaking, divorce,
+family purity) and any medical information (diseases, symptoms, medicines, treatments, pregnancy).
 Rules:
 - Answer BLOCK if the text contains or promotes such content, even mildly or in hints.
-- Answer ALLOW if the text is clean, including respectful halachic discussion without graphic detail.
+- Answer BLOCK if the text gives information about marriage or medical topics.
+- Answer ALLOW if the text is clean and about neither of these topics.
 - Answer with exactly one word: ALLOW or BLOCK. Do not explain.
 """
 
@@ -64,17 +68,10 @@ Rules:
      * ambiguous words are left to the model classifier so that normal halachic questions
      * are not blocked by mistake.
      *
-     * The list has three groups: English, Hebrew, and Hebrew written in Latin letters
-     * (transliteration, as people type on an English keyboard).
+     * The words live in [BlockedWords]: sexual, marriage and medical terms, each in English, Hebrew,
+     * and Hebrew written in Latin letters (transliteration, as people type on an English keyboard).
      */
-    private val EXPLICIT_TERMS = listOf(
-        // English
-        "porn", "porno", "pornography", "xxx", "sex", "sexy",
-        // Hebrew
-        "פורנו", "פורנוגרפיה", "פורנוגרפית", "סקס", "סקסי", "אירוטי", "אירוטיקה",
-        // Hebrew written in Latin letters
-        "pornografia", "pornografya", "seks", "seksi"
-    )
+    private val EXPLICIT_TERMS: List<String> = BlockedWords.ALL
 
     /**
      * Look-alike letters (Cyrillic and Greek) and digits/symbols that people use in place of Latin
@@ -91,7 +88,12 @@ Rules:
 
     /** Whole word match (with optional Hebrew prefix letters such as "בפורנו"). */
     private val WORD_REGEX = Regex(
-        pattern = EXPLICIT_TERMS.joinToString("|") { term -> "(?<![\\p{L}])[והבלמכש]{0,2}${Regex.escape(term)}(?![\\p{L}])" },
+        pattern = EXPLICIT_TERMS.joinToString("|") { term ->
+            // Hebrew words of 4+ letters may also carry a common ending (plural, feminine). Short words may not,
+            // otherwise a 3-letter word plus "ה" would hit unrelated words.
+            val ending = if (term.length >= 4 && term.any { it in 'א'..'ת' }) "(?:ים|ות|ית|י|ה)?" else ""
+            "(?<![\\p{L}])[והבלמכש]{0,2}${Regex.escape(term)}$ending(?![\\p{L}])"
+        },
         options = setOf(RegexOption.IGNORE_CASE)
     )
 

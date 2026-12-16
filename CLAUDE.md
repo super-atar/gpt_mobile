@@ -119,3 +119,9 @@ This fork (super-atar/gpt_mobile) blocks topics forbidden by Jewish law (e.g. se
 - Term list = English + Hebrew + Hebrew written in Latin letters (e.g. pornografia, seks, seksi). Ambiguous words stay with the local classifier.
 - Tests in `KosherContentFilterTest` (disguised, transliterated, and false-positive cases).
 - Suspicious spacing (`hasSuspiciousSpacing`): 4+ single letters in a row separated by spaces/punctuation, or 4+ whitespace chars, is refused like an explicit term (users hide words that way).
+
+## Blocked words, marriage and medical topics (fork-specific)
+
+- `data/safety/BlockedWords.kt`: ~580 blocked words in groups (sexual, marriage, medical; each in English, Hebrew, Hebrew in Latin letters). `ALL` feeds `KosherContentFilter` (layer 2). Edit the lists there to add/remove words.
+- The owner explicitly wants marriage and medical information blocked ("זה באמת לא משנה"), so medical emergency questions are refused too. `POLICY_PROMPT` and `CLASSIFIER_PROMPT` were updated to block these topics as well.
+- Hebrew words of 4+ letters also match common endings (ים/ות/ית/י/ה); 3-letter words do not (so "פינה" is not "פין"). Ambiguous everyday words (כוס, כדור, מיון, שבר, תוסף...) were left out on purpose.

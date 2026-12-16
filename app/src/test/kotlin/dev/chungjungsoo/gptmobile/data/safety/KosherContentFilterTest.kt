@@ -77,4 +77,27 @@ class KosherContentFilterTest {
         assertFalse(KosherContentFilter.isExplicitInput("I have a b plan"))
         assertFalse(KosherContentFilter.isExplicitInput("מה שלומך היום"))
     }
+
+    @Test
+    fun `marriage and medical words are blocked`() {
+        assertTrue(KosherContentFilter.isExplicitInput("איך מתכננים חתונה"))
+        assertTrue(KosherContentFilter.isExplicitInput("מה זה שידוכים"))
+        assertTrue(KosherContentFilter.isExplicitInput("wedding checklist"))
+        assertTrue(KosherContentFilter.isExplicitInput("I need a doctor"))
+        assertTrue(KosherContentFilter.isExplicitInput("איזו תרופה לקחת"))
+        assertTrue(KosherContentFilter.isExplicitInput("מה התסמינים של שפעת"))
+        assertTrue(KosherContentFilter.isExplicitInput("shidduch"))
+    }
+
+    @Test
+    fun `blocked word list has at least 500 words and no duplicates`() {
+        assertTrue(BlockedWords.ALL.size >= 500)
+        assertTrue(BlockedWords.ALL.size == BlockedWords.ALL.toSet().size)
+    }
+
+    @Test
+    fun `short hebrew word plus ending does not hit unrelated words`() {
+        // "פינה" (corner) must not be treated as the 3-letter blocked word plus an ending.
+        assertFalse(KosherContentFilter.isExplicitInput("תשב בפינה"))
+    }
 }
