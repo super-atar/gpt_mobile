@@ -104,3 +104,10 @@ This fork (super-atar/gpt_mobile) blocks topics forbidden by Jewish law (e.g. se
 - `.github/workflows/debug-build.yml` also runs on every push to `main` and manually (`workflow_dispatch`); the APK is the `debug-apk` artifact of the run.
 - Check results with the REST API only (`gh api repos/super-atar/gpt_mobile/actions/runs`); `gh run list` and GraphQL do not work in cloud sessions.
 
+
+## Checker download + blocked log (fork-specific)
+
+- Home screen (`HomeScreen.kt`): banner "הורד מודל בדיקה" shown while no enabled LITERT_LM/OLLAMA platform exists. It opens route `Route.ADD_CHECKER_PLATFORM` = `AddPlatformScreen(presetLocalChecker = true)`, which preselects LiteRT-LM, name "בדיקת תוכן (מקומי)" and starts the download of catalog model `gemma-4-e2b-it` through the normal download flow/dialogs.
+- `data/safety/BlockedLog.kt`: object persisting the last 100 blocked items in SharedPreferences (time, kind INPUT/REPLY/CHECK_FAILED, user question cut to 120 chars; the blocked reply is NEVER stored). `init(context)` is called in `GPTMobileApp.onCreate`; before that all calls are no-ops (unit tests).
+- Recorded in `ChatRepositoryImpl` where the refusal/check-failed/no-local-model messages are emitted.
+- Screen `presentation/ui/setting/BlockedLogScreen.kt`, route `Route.BLOCKED_LOG`, opened from Settings > "סינון תוכן" > "מה נחסם".

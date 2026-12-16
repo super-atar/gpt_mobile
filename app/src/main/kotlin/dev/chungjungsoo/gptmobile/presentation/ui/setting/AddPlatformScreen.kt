@@ -32,6 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -69,6 +70,7 @@ fun AddPlatformScreen(
     modifier: Modifier = Modifier,
     viewModel: AddPlatformViewModel = hiltViewModel(),
     settingViewModel: SettingViewModelV2,
+    presetLocalChecker: Boolean = false,
     onNavigationClick: () -> Unit,
     onSave: () -> Unit,
     onNavigateToLocalModels: () -> Unit = {}
@@ -92,6 +94,25 @@ fun AddPlatformScreen(
     val saveState by settingViewModel.addPlatformSaveState.collectAsStateWithLifecycle()
     val requestDownload = rememberLocalModelDownloader { entry ->
         viewModel.selectLocalModel(entry.id)
+    }
+    // Preset for the content-filter checker: local model type, a fixed name, and the recommended
+    // Gemma 4 model whose download starts right away (same flow and dialogs as the normal picker).
+    LaunchedEffect(presetLocalChecker) {
+        if (presetLocalChecker) {
+            selectedClientType = ClientType.LITERT_LM
+            platformName = "בדיקת תוכן (מקומי)"
+            step = AddPlatformStep.DETAILS
+        }
+    }
+    var checkerDownloadStarted by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(presetLocalChecker, catalogModels) {
+        if (presetLocalChecker && !checkerDownloadStarted) {
+            val recommended = catalogModels.firstOrNull { it.entry.id == "gemma-4-e2b-it" }
+            if (recommended != null) {
+                checkerDownloadStarted = true
+                requestDownload(recommended.entry)
+            }
+        }
     }
     val title = stringResource(if (step == AddPlatformStep.API_TYPE) R.string.choose_platform_type else R.string.platform_details)
     val isSaveEnabled = canSavePlatform(

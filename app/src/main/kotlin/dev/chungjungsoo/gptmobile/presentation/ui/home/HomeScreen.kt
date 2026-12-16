@@ -29,6 +29,8 @@ import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -78,6 +80,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.chungjungsoo.gptmobile.R
 import dev.chungjungsoo.gptmobile.data.database.entity.ChatRoomV2
 import dev.chungjungsoo.gptmobile.data.database.entity.PlatformV2
+import dev.chungjungsoo.gptmobile.data.model.ClientType
 import dev.chungjungsoo.gptmobile.presentation.common.EmptyErrorState
 import dev.chungjungsoo.gptmobile.presentation.common.PlatformCheckBoxItem
 import dev.chungjungsoo.gptmobile.util.getPlatformName
@@ -87,6 +90,7 @@ import dev.chungjungsoo.gptmobile.util.getPlatformName
 fun HomeScreen(
     homeViewModel: HomeViewModel = hiltViewModel(),
     settingOnClick: () -> Unit,
+    onDownloadCheckerClick: () -> Unit = {},
     onExistingChatClick: (ChatRoomV2) -> Unit,
     navigateToNewChat: (enabledPlatforms: List<String>) -> Unit
 ) {
@@ -97,6 +101,10 @@ fun HomeScreen(
     val showDeleteWarningDialog by homeViewModel.showDeleteWarningDialog.collectAsStateWithLifecycle()
     val platformState by homeViewModel.platformState.collectAsStateWithLifecycle()
     val activeChatIds by homeViewModel.activeChatIds.collectAsStateWithLifecycle()
+    // True when an enabled local model (LiteRT-LM or Ollama) exists to check replies.
+    val hasLocalChecker = platformState.any {
+        it.enabled && (it.compatibleType == ClientType.LITERT_LM || it.compatibleType == ClientType.OLLAMA)
+    }
     val searchQuery by homeViewModel.searchQuery.collectAsStateWithLifecycle()
     val lifecycleOwner = LocalLifecycleOwner.current
     val lifecycleState by lifecycleOwner.lifecycle.currentStateFlow.collectAsStateWithLifecycle()
@@ -183,6 +191,12 @@ fun HomeScreen(
             modifier = Modifier.padding(innerPadding),
             state = listState
         ) {
+            // Content filter needs a local checker model; offer the download until one is enabled.
+            if (!hasLocalChecker) {
+                item {
+                    CheckerDownloadBanner(onDownloadClick = onDownloadCheckerClick)
+                }
+            }
             when {
                 chatListState.isLoading -> item {
                     Box(
@@ -622,4 +636,33 @@ fun DeleteWarningDialog(
             }
         }
     )
+}
+
+/** Banner shown on the home screen while no local checker model is available. */
+@Composable
+private fun CheckerDownloadBanner(onDownloadClick: () -> Unit) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = "מודל הבדיקה עוד לא הורד",
+                style = MaterialTheme.typography.titleSmall
+            )
+            Text(
+                text = "בלי מודל מקומי התשובות לא יוצגו. ההורדה היא כ-2.6GB.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp)
+            )
+            Button(
+                onClick = onDownloadClick,
+                modifier = Modifier.padding(top = 12.dp)
+            ) {
+                Text(text = "הורד מודל בדיקה")
+            }
+        }
+    }
 }

@@ -27,6 +27,8 @@ object Route {
     const val SETTING_ROUTE = "setting_route"
     const val SETTINGS = "settings"
     const val ADD_PLATFORM = "add_platform"
+    const val ADD_CHECKER_PLATFORM = "add_checker_platform"
+    const val BLOCKED_LOG = "blocked_log"
     const val LOCAL_MODELS = "local_models"
     const val TOOL_CONNECTIONS = "tool_connections"
     const val ADD_TOOL_CONNECTION = "tool_connections/add"

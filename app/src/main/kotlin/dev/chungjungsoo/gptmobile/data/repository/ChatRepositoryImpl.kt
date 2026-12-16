@@ -74,6 +74,8 @@ import dev.chungjungsoo.gptmobile.data.network.AnthropicAPI
 import dev.chungjungsoo.gptmobile.data.network.GoogleAPI
 import dev.chungjungsoo.gptmobile.data.network.GroqAPI
 import dev.chungjungsoo.gptmobile.data.network.OpenAIAPI
+import dev.chungjungsoo.gptmobile.data.safety.BlockedKind
+import dev.chungjungsoo.gptmobile.data.safety.BlockedLog
 import dev.chungjungsoo.gptmobile.data.safety.KosherContentFilter
 import dev.chungjungsoo.gptmobile.di.DeviceSocModel
 import dev.chungjungsoo.gptmobile.util.FileUtils
@@ -207,6 +209,7 @@ class ChatRepositoryImpl @Inject constructor(
         // Layer 2: block unambiguous explicit input locally, without calling the provider at all.
         val lastUserText = userMessages.lastOrNull()?.content.orEmpty()
         if (KosherContentFilter.isExplicitInput(lastUserText)) {
+            BlockedLog.add(BlockedKind.INPUT, lastUserText)
             return flow {
                 emit(ApiState.Success(KosherContentFilter.REFUSAL_MESSAGE))
                 emit(ApiState.Done)
@@ -499,6 +502,7 @@ class ChatRepositoryImpl @Inject constructor(
                 val checkerPlatform = findLocalCheckerPlatform()
                 val allowed = try {
                     if (checkerPlatform == null) {
+                        BlockedLog.add(BlockedKind.CHECK_FAILED, userMessages.lastOrNull()?.content.orEmpty())
                         emit(ApiState.Success(KosherContentFilter.NO_LOCAL_MODEL_MESSAGE))
                         null
                     } else {
@@ -518,12 +522,16 @@ class ChatRepositoryImpl @Inject constructor(
                     throw error
                 } catch (error: Exception) {
                     // Fail closed: if the check cannot run, the reply is not shown.
+                    BlockedLog.add(BlockedKind.CHECK_FAILED, userMessages.lastOrNull()?.content.orEmpty())
                     emit(ApiState.Success(KosherContentFilter.CHECK_FAILED_MESSAGE))
                     null
                 }
                 when (allowed) {
                     true -> emit(ApiState.Success(replyText))
-                    false -> emit(ApiState.Success(KosherContentFilter.REFUSAL_MESSAGE))
+                    false -> {
+                        BlockedLog.add(BlockedKind.REPLY, userMessages.lastOrNull()?.content.orEmpty())
+                        emit(ApiState.Success(KosherContentFilter.REFUSAL_MESSAGE))
+                    }
                     null -> Unit
                 }
             }

@@ -60,7 +60,8 @@ fun SettingScreen(
     onNavigateToPlatformSetting: (String) -> Unit,
     onNavigateToLocalModels: () -> Unit,
     onNavigateToToolConnections: () -> Unit,
-    onNavigateToAboutPage: () -> Unit
+    onNavigateToAboutPage: () -> Unit,
+    onNavigateToBlockedLog: () -> Unit = {}
 ) {
     val scrollState = rememberScrollState()
     val scrollBehavior = pinnedExitUntilCollapsedScrollBehavior(
@@ -145,6 +146,15 @@ fun SettingScreen(
                     title = stringResource(R.string.web_tools),
                     description = stringResource(R.string.web_tools_description),
                     onItemClick = onNavigateToToolConnections,
+                    showTrailingIcon = true,
+                    showLeadingIcon = false
+                )
+            }
+            SettingsSection(title = "סינון תוכן") {
+                SettingItem(
+                    title = "מה נחסם",
+                    description = "רשימת ההודעות והתשובות שהמסנן חסם",
+                    onItemClick = onNavigateToBlockedLog,
                     showTrailingIcon = true,
                     showLeadingIcon = false
                 )
